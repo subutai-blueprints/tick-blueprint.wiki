@@ -118,12 +118,19 @@ And uncomment the lines below:
     apiVersion: 1
 
     datasources:
+
       - name: InfluxDB
+
     type: influxdb
+
     access: proxy
+
     database: iot
+
     user: influxusername
+
     password: influxpassword
+
     url: http://localhost:8086
 
 Start and enable grafana:
