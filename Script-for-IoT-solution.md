@@ -13,25 +13,30 @@
 1. Inside influx, create the database iot and the user / password provided by BP user:
 
 > CREATE DATABASE iot
-> CREATE USER <username> WITH PASSWORD '<password>'
-> GRANT [READ,WRITE,ALL] ON power TO power
 
-2. systemctl enable telegraf
-3. systemctl enable influxdb
-4. Edit /etc/telegraf/telegraf.conf.
-4.1. under outputs.influxdb, add:
+> CREATE USER <username> WITH PASSWORD '<password>'
+
+> GRANT [READ,WRITE,ALL] ON iot TO <username>
+
+2. Edit /etc/telegraf/telegraf.conf.
+2.1. under outputs.influxdb, add:
 
 >"urls = ["http://localhost:8086"]"
 
-4.2. uncomment and edit the database name:
+2.2. uncomment and edit the database name:
 
 database = "iot"
 
-4.3. uncomment the lines below:
+2.3. uncomment the lines below:
 
 > retention_policy = ""
 > write_consistency = "any"
 > timeout = "5s"
+
+
+
+2. systemctl enable telegraf
+3. systemctl enable influxdb
 
 ## 3. Mosquitto
 
