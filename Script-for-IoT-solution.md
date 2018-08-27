@@ -8,7 +8,7 @@
 1. apt update
 1. apt install telegraf influxdb
 
-## 2. Configure Telegraf and Influxdb
+## 2. Create DB and username in Influxdb
 
 1. Inside influx, create the database iot and the user / password provided by BP user:
 
@@ -18,7 +18,22 @@
 
 > GRANT [READ,WRITE,ALL] ON iot TO username
 
+## 3. Mosquitto
+
+1. Install mosquitto:
+
+> apt install mosquitto mosquitto-clients
+
+2. Create password for "iot" username
+
+> mosquitto_passwd -c /etc/mosquitto/passwd iot
+> printf "allow_anonymous false\npassword_file /etc/mosquitto/passwd\n" | tee /etc/mosquitto/conf.d/default.conf
+> systemctl restart mosquitto
+
+## 4. Telegraf
+
 2. Edit /etc/telegraf/telegraf.conf.
+
 2.1. under outputs.influxdb, add:
 
 >"urls = ["http://localhost:8086"]"
@@ -33,23 +48,40 @@ database = "iot"
 > write_consistency = "any"
 > timeout = "5s"
 
+2.4. uncomment and edit the HTTP auth section, providing the username and password defined by the user
 
-
-2. systemctl enable telegraf
-3. systemctl enable influxdb
-
-## 3. Mosquitto
-
-1. Install mosquitto:
-
-> apt install mosquitto mosquitto-clients
-
-2. Create password for "iot
-
-> mosquitto_passwd -c /etc/mosquitto/passwd iot
-> printf "allow_anonymous false\npassword_file /etc/mosquitto/passwd\n" | tee /etc/mosquitto/conf.d/default.conf
-> systemctl restart mosquitto
-
-## 4. Configure Telegraf
 
 1. telegraf -sample-config -input-filter mqtt_consumer -output-filter influxdb > telegraf.conf
+
+And uncomment/edit these variables in the resulting config file. I'll be using a topic called "iot":
+
+    [[inputs.mqtt_consumer]]
+    servers = [“localhost:1883”]
+    ## MQTT QoS, must be 0, 1, or 2
+    qos = 0
+
+    ## Topics to subscribe to
+    topics = [
+    “iot/#”,
+    ]
+
+This plugin will then capture mqtt messages that use anything that is sent under the "iot" topic. And further below:
+
+    data_format = "value"
+    data_type = "float"
+
+Then under the section "outputs.influxdb", uncomment/edit:
+
+    urls = ["http://127.0.0.1:8086"]
+
+I'm using the default database name, "telegraf".
+
+    database = "telegraf"
+
+
+## HTTP Basic Auth
+username = "username"
+password = "password"
+
+3. systemctl enable telegraf
+4. systemctl enable influxdb
