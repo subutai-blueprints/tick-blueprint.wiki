@@ -115,23 +115,7 @@ And uncomment the lines below:
 
 2. Provision with influxdb. Create file /etc/grafana/provisioning/datasources/influx.yaml with the contents below:
 
-    `apiVersion: 1`
-
-    `datasources:`
-
-      `- name: InfluxDB`
-
-    `type: influxdb`
-
-    `access: proxy`
-
-    `database: iot`
-
-    `user: influxusername`
-
-    `password: influxpassword`
-
-    `url: http://localhost:8086`
+    apiVersion: 1
 
 3. Start and enable grafana:
 
