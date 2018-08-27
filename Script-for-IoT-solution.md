@@ -13,8 +13,10 @@
 ## 2. Configure Telegraf and Influxdb
 
 1. influx
+
 '''
     CREATE DATABASE telegraf
 '''
-1. systemctl enable telegraf
-1. systemctl enable influxdb
+
+2. systemctl enable telegraf
+3. systemctl enable influxdb
