@@ -10,9 +10,11 @@
 
 ## 2. Configure Telegraf and Influxdb
 
-1. influx
+1. Inside influx, create the database iot and the user / password provided by BP user:
 
 > CREATE DATABASE iot
+> CREATE USER <username> WITH PASSWORD '<password>'
+> GRANT [READ,WRITE,ALL] ON power TO power
 
 2. systemctl enable telegraf
 3. systemctl enable influxdb
