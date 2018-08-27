@@ -113,7 +113,7 @@ And uncomment the lines below:
 - echo "deb https://packagecloud.io/grafana/stable/debian/ stretch main" | tee /etc/apt/sources.list.d/grafana.list
 - apt update && apt install grafana -y
 
-2. Provision with influxdb. Create file /etc/grafana/provisioning/datasources/influx.yaml with the contents below:
+2. Provision with influxdb as a data source. Create file /etc/grafana/provisioning/datasources/influx.yaml with the contents below:
 
 ```
 apiVersion: 1
@@ -126,8 +126,6 @@ datasources:
     user: grafana
     password: grafana
     url: http://localhost:8086
-
-
 ```
 
 3. Start and enable grafana:
