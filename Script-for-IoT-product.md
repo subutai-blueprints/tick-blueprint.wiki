@@ -115,25 +115,25 @@ And uncomment the lines below:
 
 2. Provision with influxdb. Create file /etc/grafana/provisioning/datasources/influx.yaml with the contents below:
 
-    apiVersion: 1
+    `apiVersion: 1`
 
-    datasources:
+    `datasources:`
 
-      - name: InfluxDB
+      `- name: InfluxDB`
 
-    type: influxdb
+    `type: influxdb`
 
-    access: proxy
+    `access: proxy`
 
-    database: iot
+    `database: iot`
 
-    user: influxusername
+    `user: influxusername`
 
-    password: influxpassword
+    `password: influxpassword`
 
-    url: http://localhost:8086
+    `url: http://localhost:8086`
 
-Start and enable grafana:
+3. Start and enable grafana:
 
 - systemctl enable grafana-server.service
 - systemctl start grafana-server
