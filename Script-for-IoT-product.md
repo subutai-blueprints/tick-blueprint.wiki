@@ -22,9 +22,11 @@
 
 - apt install mosquitto mosquitto-clients
 
-2. Create password for "iot" username
+2. Create password for "iot" username and "iotpassword" password (ask the desired password or both via BP)
 
 - mosquitto_passwd -c /etc/mosquitto/passwd iot
+
+- mosquitto_passwd -b /etc/mosquitto/passwd iot iotpassword
 
 - printf "allow_anonymous false\npassword_file /etc/mosquitto/passwd\n" | tee /etc/mosquitto/conf.d/default.conf
 
@@ -51,6 +53,12 @@
     “iot/#”,
     ]
 
+Uncomment/edit mosquitto's password (the ones used above when configuring mosquitto - either the password or both are to be provided by the BP user)
+
+  ## username and password to connect MQTT server.
+  username = "iot"
+  password = "iotpassword"
+
 And further below:
 
     data_format = "value"
@@ -74,9 +82,9 @@ And uncomment the lines below:
 
 2.4. uncomment and edit the HTTP auth section, providing the username and password defined by the user
 
-## HTTP Basic Auth
-username = "username"
-password = "password"
+    ## HTTP Basic Auth
+    userame = "username"
+    password = "password"
 
 3. Restart and enable influx and telegraf
 
@@ -84,3 +92,21 @@ password = "password"
 - systemctl enable influxdb
 - systemctl start telegraf
 - systemctl enable telegraf
+
+## 5. Grafana
+
+1. Install Grafana
+
+1. curl https://packagecloud.io/gpg.key | apt-key add -
+2. echo "deb https://packagecloud.io/grafana/stable/debian/ stretch main" | tee /etc/apt/sources.list.d/grafana.list
+3. apt update && apt install grafana -y
+
+    systemctl enable grafana-server.service
+    systemctl start grafana-server
+
+    Map to port 3000 (http) on Subutai Bazaar
+
+    Access via browser. First login: admin/admin. Grafana asks to change the password right away.
+
+    Configure the data source manually (influxdb, default options).
+
