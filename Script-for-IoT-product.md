@@ -8,6 +8,7 @@
 - mqttpassword
 - domain name for mqtt (mapped to port 1883)
 - domain name for grafana (mapped internally to port 3000; externally to port 80)
+- if we want to allow users to send data directly via influxdb, we need a third domain mapped to port 8086
 
 ## 1. Install Telegraf and Influxdb
 
