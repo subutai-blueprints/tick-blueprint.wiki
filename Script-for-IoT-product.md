@@ -12,33 +12,30 @@
 
 1. Inside influx, create the database iot and the user / password provided by BP user:
 
-> CREATE DATABASE iot
-
-> CREATE USER username WITH PASSWORD 'password'
-
-> GRANT [READ,WRITE,ALL] ON iot TO username
+- CREATE DATABASE iot
+- CREATE USER username WITH PASSWORD 'password'
+- GRANT [READ,WRITE,ALL] ON iot TO username
 
 ## 3. Mosquitto
 
 1. Install mosquitto:
 
-> apt install mosquitto mosquitto-clients
+- apt install mosquitto mosquitto-clients
 
 2. Create password for "iot" username
 
-> mosquitto_passwd -c /etc/mosquitto/passwd iot
+- mosquitto_passwd -c /etc/mosquitto/passwd iot
 
-> printf "allow_anonymous false\npassword_file /etc/mosquitto/passwd\n" | tee /etc/mosquitto/conf.d/default.conf
+- printf "allow_anonymous false\npassword_file /etc/mosquitto/passwd\n" | tee /etc/mosquitto/conf.d/default.conf
 
-> systemctl restart mosquitto
+- systemctl restart mosquitto
 
 ## 4. Configuring Telegraf
 
 1. Back up original config file and create a new sample one:
 
-> mv /etc/telegraf/telegraf.conf /etc/telegraf/telegraf.conf.orig
-
-> telegraf -sample-config -input-filter mqtt_consumer -output-filter influxdb > /etc/telegraf/telegraf.conf
+- mv /etc/telegraf/telegraf.conf /etc/telegraf/telegraf.conf.orig
+- telegraf -sample-config -input-filter mqtt_consumer -output-filter influxdb > /etc/telegraf/telegraf.conf
 
 2. Edit /etc/telegraf/telegraf.conf 
 
@@ -77,20 +74,13 @@ And uncomment the lines below:
 
 2.4. uncomment and edit the HTTP auth section, providing the username and password defined by the user
 
-
-
-Then under the section "outputs.influxdb", uncomment/edit:
-
-    urls = ["http://127.0.0.1:8086"]
-
-I'm using the default database name, "telegraf".
-
-    database = "telegraf"
-
-
 ## HTTP Basic Auth
 username = "username"
 password = "password"
 
-3. systemctl enable telegraf
-4. systemctl enable influxdb
+3. Restart and enable influx and telegraf
+
+- systemctl start influxdb
+- systemctl enable influxdb
+- systemctl start telegraf
+- systemctl enable telegraf
