@@ -8,13 +8,26 @@
 1. apt update
 1. apt install telegraf influxdb
 
-
-
 ## 2. Configure Telegraf and Influxdb
 
 1. influx
 
-> CREATE DATABASE telegraf
+> CREATE DATABASE iot
 
 2. systemctl enable telegraf
 3. systemctl enable influxdb
+4. Edit /etc/telegraf/telegraf.conf.
+4.1. under outputs.influxdb, add:
+
+>"urls = ["http://localhost:8086"]"
+
+4.2. uncomment and edit the database name:
+
+database = "iot"
+
+4.3. uncomment the lines below:
+
+> retention_policy = ""
+> write_consistency = "any"
+> timeout = "5s"
+
