@@ -1,3 +1,14 @@
+## 0. Variables to be informed by user:
+
+- environmentname
+- containername
+- influxusername
+- influxpassword
+- mqttusername
+- mqttpassword
+- domain name for mqtt (mapped to port 1883)
+- domain name for grafana (mapped internally to port 3000; externally to port 80)
+
 ## 1. Install Telegraf and Influxdb
 
 1. create debian environment
@@ -10,11 +21,11 @@
 
 ## 2. Create DB and username in Influxdb
 
-1. Inside influx, create the database iot and the user / password provided by BP user:
+1. Inside influx, create the database iot and the username / password provided by BP user:
 
 - CREATE DATABASE iot
-- CREATE USER username WITH PASSWORD 'password'
-- GRANT [READ,WRITE,ALL] ON iot TO username
+- CREATE USER influxusername WITH PASSWORD 'influxpassword'
+- GRANT [READ,WRITE,ALL] ON iot TO influxusername
 
 ## 3. Mosquitto
 
@@ -22,11 +33,11 @@
 
 - apt install mosquitto mosquitto-clients
 
-2. Create password for "iot" username and "iotpassword" password (ask the desired password or both via BP)
+2. Create password for "mqttusername" username and "mqttpassword" password
 
-- mosquitto_passwd -c /etc/mosquitto/passwd iot
+- mosquitto_passwd -c /etc/mosquitto/passwd mqttusername
 
-- mosquitto_passwd -b /etc/mosquitto/passwd iot iotpassword
+- mosquitto_passwd -b /etc/mosquitto/passwd mqttusername mqttpassword
 
 - printf "allow_anonymous false\npassword_file /etc/mosquitto/passwd\n" | tee /etc/mosquitto/conf.d/default.conf
 
@@ -56,8 +67,8 @@
 Uncomment/edit mosquitto's password (the ones used above when configuring mosquitto - either the password or both are to be provided by the BP user)
 
   ## username and password to connect MQTT server.
-  username = "iot"
-  password = "iotpassword"
+  username = "mqttusername"
+  password = "mqttpassword"
 
 And further below:
 
@@ -83,8 +94,8 @@ And uncomment the lines below:
 2.4. uncomment and edit the HTTP auth section, providing the username and password defined by the user
 
     ## HTTP Basic Auth
-    userame = "username"
-    password = "password"
+    username = "influxusername"
+    password = "influxpassword"
 
 3. Restart and enable influx and telegraf
 
@@ -97,16 +108,24 @@ And uncomment the lines below:
 
 1. Install Grafana
 
-1. curl https://packagecloud.io/gpg.key | apt-key add -
-2. echo "deb https://packagecloud.io/grafana/stable/debian/ stretch main" | tee /etc/apt/sources.list.d/grafana.list
-3. apt update && apt install grafana -y
+- curl https://packagecloud.io/gpg.key | apt-key add -
+- echo "deb https://packagecloud.io/grafana/stable/debian/ stretch main" | tee /etc/apt/sources.list.d/grafana.list
+- apt update && apt install grafana -y
 
-    systemctl enable grafana-server.service
-    systemctl start grafana-server
+2. Provision with influxdb. Create file /etc/grafana/provisioning/datasources/influx.yaml with the contents below:
 
-    Map to port 3000 (http) on Subutai Bazaar
+    apiVersion: 1
 
-    Access via browser. First login: admin/admin. Grafana asks to change the password right away.
+    datasources:
+      - name: InfluxDB
+    type: influxdb
+    access: proxy
+    database: iot
+    user: influxusername
+    password: influxpassword
+    url: http://localhost:8086
 
-    Configure the data source manually (influxdb, default options).
+Start and enable grafana:
 
+- systemctl enable grafana-server.service
+- systemctl start grafana-server
