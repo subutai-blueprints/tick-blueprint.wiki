@@ -14,9 +14,9 @@
 
 > CREATE DATABASE iot
 
-> CREATE USER <username> WITH PASSWORD '<password>'
+> CREATE USER username WITH PASSWORD 'password'
 
-> GRANT [READ,WRITE,ALL] ON iot TO <username>
+> GRANT [READ,WRITE,ALL] ON iot TO username
 
 2. Edit /etc/telegraf/telegraf.conf.
 2.1. under outputs.influxdb, add:
