@@ -34,7 +34,7 @@
 
 ## 4. Configuring Telegraf
 
-1. Create a sample config:
+1. Back up original config file and create a new sample one:
 
 > mv /etc/telegraf/telegraf.conf /etc/telegraf/telegraf.conf.orig
 
@@ -59,21 +59,21 @@ And further below:
     data_format = "value"
     data_type = "float"
 
-2.1. under outputs.influxdb, add:
+2.2. Configure Telegraf's influxdb output plugin. Under outputs.influxdb, add:
 
->"urls = ["http://localhost:8086"]"
+    "urls = ["http://localhost:8086"]"
 
-2.2. uncomment and edit the database name:
+Then uncomment and edit the database name:
 
-database = "iot"
+    database = "iot"
 
-2.3. uncomment the lines below:
+And uncomment the lines below:
 
-> retention_policy = ""
+    retention_policy = ""
 
-> write_consistency = "any"
+    write_consistency = "any"
 
-> timeout = "5s"
+    timeout = "5s"
 
 2.4. uncomment and edit the HTTP auth section, providing the username and password defined by the user
 
