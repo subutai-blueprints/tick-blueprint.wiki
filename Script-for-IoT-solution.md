@@ -14,9 +14,7 @@
 
 1. influx
 
-'''
-    CREATE DATABASE telegraf
-'''
+> CREATE DATABASE telegraf
 
 2. systemctl enable telegraf
 3. systemctl enable influxdb
