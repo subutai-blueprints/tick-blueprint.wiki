@@ -31,3 +31,18 @@ database = "iot"
 > write_consistency = "any"
 > timeout = "5s"
 
+## 3. Mosquitto
+
+1. Install mosquitto:
+
+> apt install mosquitto mosquitto-clients
+
+2. Create password for "iot
+
+> mosquitto_passwd -c /etc/mosquitto/passwd iot
+> printf "allow_anonymous false\npassword_file /etc/mosquitto/passwd\n" | tee /etc/mosquitto/conf.d/default.conf
+> systemctl restart mosquitto
+
+## 4. Configure Telegraf
+
+1. telegraf -sample-config -input-filter mqtt_consumer -output-filter influxdb > telegraf.conf
