@@ -27,12 +27,37 @@
 2. Create password for "iot" username
 
 > mosquitto_passwd -c /etc/mosquitto/passwd iot
+
 > printf "allow_anonymous false\npassword_file /etc/mosquitto/passwd\n" | tee /etc/mosquitto/conf.d/default.conf
+
 > systemctl restart mosquitto
 
-## 4. Telegraf
+## 4. Configuring Telegraf
 
-2. Edit /etc/telegraf/telegraf.conf.
+1. Create a sample config:
+
+> mv /etc/telegraf/telegraf.conf /etc/telegraf/telegraf.conf.orig
+
+> telegraf -sample-config -input-filter mqtt_consumer -output-filter influxdb > /etc/telegraf/telegraf.conf
+
+2. Edit /etc/telegraf/telegraf.conf 
+
+2.1. Configure Telegraf's MQTT input plugin. Uncomment/edit the variables below. We'll be using a topic called "iot":
+
+    [[inputs.mqtt_consumer]]
+    servers = [“localhost:1883”]
+    ## MQTT QoS, must be 0, 1, or 2
+    qos = 0
+
+    ## Topics to subscribe to
+    topics = [
+    “iot/#”,
+    ]
+
+And further below:
+
+    data_format = "value"
+    data_type = "float"
 
 2.1. under outputs.influxdb, add:
 
@@ -45,30 +70,14 @@ database = "iot"
 2.3. uncomment the lines below:
 
 > retention_policy = ""
+
 > write_consistency = "any"
+
 > timeout = "5s"
 
 2.4. uncomment and edit the HTTP auth section, providing the username and password defined by the user
 
 
-1. telegraf -sample-config -input-filter mqtt_consumer -output-filter influxdb > telegraf.conf
-
-And uncomment/edit these variables in the resulting config file. I'll be using a topic called "iot":
-
-    [[inputs.mqtt_consumer]]
-    servers = [“localhost:1883”]
-    ## MQTT QoS, must be 0, 1, or 2
-    qos = 0
-
-    ## Topics to subscribe to
-    topics = [
-    “iot/#”,
-    ]
-
-This plugin will then capture mqtt messages that use anything that is sent under the "iot" topic. And further below:
-
-    data_format = "value"
-    data_type = "float"
 
 Then under the section "outputs.influxdb", uncomment/edit:
 
